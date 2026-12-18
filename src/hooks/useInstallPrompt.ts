@@ -25,26 +25,27 @@ function isIOS(): boolean {
 }
 
 export function useInstallPrompt() {
-  const [state, setState] = useState<InstallState>({ type: 'none' })
+  // Synchron ermittelbare Zustände (installiert / iOS) direkt als Startwert.
+  const [state, setState] = useState<InstallState>(() => {
+    if (isInstalled()) return { type: 'installed' }
+    if (isIOS()) return { type: 'ios' }
+    return { type: 'none' }
+  })
   const [dismissed, setDismissed] = useState(
     () => localStorage.getItem(DISMISSED_KEY) === '1',
   )
 
   useEffect(() => {
-    if (isInstalled()) { setState({ type: 'installed' }); return }
+    if (isInstalled()) return
 
     const handler = (e: Event) => {
       e.preventDefault()
       setState({ type: 'android', prompt: e as BeforeInstallPromptEvent })
     }
 
+    // iOS feuert kein beforeinstallprompt – dort bleibt es bei den
+    // manuellen Anweisungen aus dem Startwert.
     window.addEventListener('beforeinstallprompt', handler)
-
-    // iOS: no beforeinstallprompt – show manual instructions
-    if (isIOS()) {
-      setState({ type: 'ios' })
-    }
-
     return () => window.removeEventListener('beforeinstallprompt', handler)
   }, [])
 

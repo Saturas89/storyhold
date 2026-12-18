@@ -65,11 +65,18 @@ export function PersonalPackReceiveView({ pack, existingProfileName, onSubmit, o
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [draft, setDraft] = useState('')
 
-  useEffect(() => {
-    if (phase !== 'quiz') return
+  // Entwurf an die aktuelle Frage koppeln – beim Wechsel direkt im Render
+  // nachziehen (gleiche Auslöser wie zuvor im Effect).
+  const [draftSource, setDraftSource] = useState<{ phase: Phase; index: number; questions: typeof pack.questions; answers: Record<string, string> } | null>(null)
+  if (
+    phase === 'quiz' &&
+    (draftSource?.phase !== phase || draftSource.index !== index ||
+      draftSource.questions !== pack.questions || draftSource.answers !== answers)
+  ) {
+    setDraftSource({ phase, index, questions: pack.questions, answers })
     const current = pack.questions[index]
     setDraft(current ? answers[current.id] ?? '' : '')
-  }, [phase, index, pack.questions, answers])
+  }
 
   function activateSimpleAndContinue() {
     setAppMode('simple')

@@ -47,7 +47,7 @@ export function SandraShareStep({
   onClearDraft,
 }: Props) {
   const [shareUrl, setShareUrl] = useState<string | null>(null)
-  const [urlLoading, setUrlLoading] = useState(false)
+  const [urlLoading, setUrlLoading] = useState(() => !!onShare)
   const [urlError, setUrlError] = useState(false)
   // 'compose' = preview + CTA; 'sent' = success screen after the link left
   // the device. The success screen replaces the old silent exit-to-home so
@@ -58,20 +58,23 @@ export function SandraShareStep({
   const [isSharing, setIsSharing] = useState(false)
 
   // Pre-generate the invite URL as soon as onShare becomes available.
-  useEffect(() => {
-    if (!onShare) {
-      setShareUrl(null)
-      setUrlLoading(false)
-      setUrlError(false)
-      return
-    }
-    setUrlLoading(true)
-    setUrlError(false)
+  // Reset beim Wechsel von onShare im Render; der Effect startet nur den
+  // Request und verwirft Antworten eines inzwischen ersetzten onShare.
+  const [prevOnShare, setPrevOnShare] = useState(() => onShare)
+  if (prevOnShare !== onShare) {
+    setPrevOnShare(() => onShare)
     setShareUrl(null)
+    setUrlError(false)
+    setUrlLoading(!!onShare)
+  }
+  useEffect(() => {
+    if (!onShare) return
+    let cancelled = false
     onShare()
-      .then(url => setShareUrl(url))
-      .catch(() => setUrlError(true))
-      .finally(() => setUrlLoading(false))
+      .then(url => { if (!cancelled) setShareUrl(url) })
+      .catch(() => { if (!cancelled) setUrlError(true) })
+      .finally(() => { if (!cancelled) setUrlLoading(false) })
+    return () => { cancelled = true }
   }, [onShare])
 
   useEffect(() => {

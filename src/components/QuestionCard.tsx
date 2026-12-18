@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { MediaCapture } from './MediaCapture'
 import { useTranslation } from '../locales'
 import type { Question } from '../types'
@@ -35,9 +35,14 @@ export function QuestionCard({
   const { t } = useTranslation()
   const [value, setValue] = useState(initialValue)
 
-  useEffect(() => {
+  // Bei Fragewechsel oder extern geändertem Initialwert lokalen Entwurf
+  // zurücksetzen – direkt im Render statt per Effect (kein Extra-Render
+  // mit veraltetem Text).
+  const [synced, setSynced] = useState({ id: question.id, initialValue })
+  if (synced.id !== question.id || synced.initialValue !== initialValue) {
+    setSynced({ id: question.id, initialValue })
     setValue(initialValue)
-  }, [question.id, initialValue])
+  }
 
   function handleChange(next: string) {
     setValue(next)

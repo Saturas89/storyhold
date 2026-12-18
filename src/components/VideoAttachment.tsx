@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useImperativeHandle } from 'react'
 import { getVideoBlob } from '../hooks/useVideoStore'
 import { useTranslation } from '../locales'
 
@@ -115,11 +115,8 @@ export function VideoAttachment({ videoIds, readOnly = false, onAdd, onRemove, t
   const inputRef = useRef<HTMLInputElement>(null)
 
   // Expose internal file input to parent toolbar
-  useEffect(() => {
-    if (triggerRef) {
-      (triggerRef as React.MutableRefObject<HTMLInputElement | null>).current = inputRef.current
-    }
-  })
+  // (ohne Deps: das Input kann bedingt gerendert werden, daher nach jedem Commit)
+  useImperativeHandle(triggerRef, () => inputRef.current as HTMLInputElement)
   const [playingId, setPlayingId] = useState<string | null>(null)
 
   function handleFiles(files: FileList | null) {

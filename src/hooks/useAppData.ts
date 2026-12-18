@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react'
+import { createContext, useContext } from 'react'
 import type { useAnswers } from './useAnswers'
 
 /**
@@ -9,11 +9,7 @@ import type { useAnswers } from './useAnswers'
  */
 export type AppData = ReturnType<typeof useAnswers>
 
-const AppDataContext = createContext<AppData | null>(null)
-
-export function AppDataProvider({ value, children }: { value: AppData; children: ReactNode }) {
-  return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>
-}
+export const AppDataContext = createContext<AppData | null>(null)
 
 export function useAppData(): AppData {
   const ctx = useContext(AppDataContext)

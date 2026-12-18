@@ -1,7 +1,8 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, cleanup, fireEvent } from '@testing-library/react'
 import { CustomQuestionsView } from './CustomQuestionsView'
-import { AppDataProvider, type AppData } from '../hooks/useAppData'
+import { AppDataProvider } from '../components/AppDataProvider'
+import type { AppData } from '../hooks/useAppData'
 import type { CustomQuestion } from '../types'
 
 vi.mock('../hooks/useImageStore', () => ({

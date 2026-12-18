@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useImperativeHandle } from 'react'
 import { useTranslation } from '../locales'
 
 const MAX_IMAGES = 5
@@ -29,11 +29,8 @@ export function ImageAttachment({ imageIds, cache, onLoad, onAdd, onRemove, trig
   }, [idsKey])
 
   // Expose internal file input to parent toolbar
-  useEffect(() => {
-    if (triggerRef) {
-      (triggerRef as React.MutableRefObject<HTMLInputElement | null>).current = fileRef.current
-    }
-  })
+  // (ohne Deps: das Input kann bedingt gerendert werden, daher nach jedem Commit)
+  useImperativeHandle(triggerRef, () => fileRef.current as HTMLInputElement)
 
   if (imageIds.length === 0 && !onAdd) return null
 

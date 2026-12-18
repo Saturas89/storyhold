@@ -1,15 +1,6 @@
 import './Logo.css'
 import { useTranslation } from '../locales'
 
-// ── Theme gradient map ────────────────────────────────
-const GRADIENTS: Record<string, [string, string]> = {
-  nacht: ['#f72585', '#7b2d8b'],
-  ozean: ['#56b4f5', '#2e6fd8'],
-  hell:  ['#ff8c00', '#e8365f'],
-  sepia: ['#f9a825', '#e64a19'],
-}
-const DEFAULT_GRAD: [string, string] = ['#f72585', '#7b2d8b']
-
 function AppLogo({ size }: { size: number }) {
   return (
     <div
@@ -66,9 +57,4 @@ export function Logo({ size = 'md' }: LogoProps) {
 // ── Standalone icon (no text) – for tiny usages ──
 export function LogoIcon({ size = 32 }: { size?: number }) {
   return <AppLogo size={size} />
-}
-
-// ── Static gradient helper (used outside React, e.g. favicon colours) ──
-export function getLogoGradient(themeId: string): [string, string] {
-  return GRADIENTS[themeId] ?? DEFAULT_GRAD
 }

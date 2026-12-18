@@ -25,7 +25,9 @@ export function OnboardingView({ needsModeChoice, modeOnly = false, onChooseMode
 
   // Only track for genuine new users, not the modeOnly upgrade path (profile
   // exists but appMode was added after their first install).
-  useEffect(() => { if (!modeOnly) trackOnboardingStarted() }, [])
+  // Wert beim Mount einfrieren: ein späterer Prop-Wechsel soll nicht erneut tracken.
+  const [isNewUser] = useState(!modeOnly)
+  useEffect(() => { if (isNewUser) trackOnboardingStarted() }, [isNewUser])
 
   const features = [
     { icon: '🔒', title: t.onboarding.featuresPrivateTitle, desc: t.onboarding.featuresPrivateDesc },

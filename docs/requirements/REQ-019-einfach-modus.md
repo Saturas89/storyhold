@@ -167,8 +167,10 @@ umschaltbar.
 src/
 ├── types.ts                     # type AppMode = 'simple' | 'full'; AppState.appMode?: AppMode
 ├── hooks/
-│   ├── useAppMode.tsx           # Context-Provider, setzt data-app-mode auf <html>
+│   ├── useAppMode.ts            # Context + useAppMode()-Hook
 │   └── useAnswers.ts            # saveAppMode(); appMode in AppState persistiert
+├── components/
+│   └── AppModeProvider.tsx      # Context-Provider, setzt data-app-mode auf <html>
 ├── views/
 │   ├── OnboardingView.tsx       # Schritt 'mode' | 'name'; needsModeChoice / modeOnly
 │   ├── HomeView.tsx             # blendet Custom-Category-Card aus

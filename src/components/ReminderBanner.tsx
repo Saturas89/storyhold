@@ -10,14 +10,14 @@ interface Props {
 export function ReminderBanner({ onEnable, onDismiss, visible }: Props) {
   const [mounted, setMounted] = useState(false)
 
+  // Beim Ausblenden zurücksetzen, damit das nächste Einblenden wieder verzögert.
+  if (!visible && mounted) setMounted(false)
+
   useEffect(() => {
     // Delay slightly so it doesn't pop up immediately on first paint
-    if (visible) {
-      const t = setTimeout(() => setMounted(true), 1500)
-      return () => clearTimeout(t)
-    } else {
-      setMounted(false)
-    }
+    if (!visible) return
+    const t = setTimeout(() => setMounted(true), 1500)
+    return () => clearTimeout(t)
   }, [visible])
 
   const { t } = useTranslation()
