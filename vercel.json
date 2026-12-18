@@ -1,6 +1,9 @@
 {
   "buildCommand": "npm install && npm run build",
   "outputDirectory": "dist",
+  "crons": [
+    { "path": "/api/keepalive", "schedule": "17 4 * * *" }
+  ],
   "rewrites": [
     { "source": "/join/:code", "destination": "/index.html" },
     { "source": "/en/record-your-parents-stories", "destination": "/en/record-your-parents-stories/index.html" },
