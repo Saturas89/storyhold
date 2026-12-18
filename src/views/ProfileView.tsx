@@ -117,8 +117,10 @@ export function ProfileView({
       })
     : null
 
+  // Reference time captured once per mount – keeps render pure.
+  const [now] = useState(() => Date.now())
   const daysSince = profile?.createdAt
-    ? Math.floor((Date.now() - new Date(profile.createdAt).getTime()) / 86_400_000)
+    ? Math.floor((now - new Date(profile.createdAt).getTime()) / 86_400_000)
     : 0
 
   async function handleDeleteAll() {

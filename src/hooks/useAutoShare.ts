@@ -12,7 +12,7 @@
 // Concurrency: a single in-flight slot. Failures back off 2 s → 4 s → 8 s →
 //   16 s and after 4 attempts surrender; the next mount picks them up.
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Answer, Friend } from '../types'
 import type { OnlineSyncAPI } from './useOnlineSync'
 import type { Recipient } from '../utils/shareEncryption'
@@ -50,7 +50,9 @@ export function useAutoShare(options: UseAutoShareOptions): UseAutoShareReturn {
   // Mirror options through a ref so the async drain loop always sees the
   // latest values without becoming a useEffect dep itself.
   const optsRef = useRef(options)
-  optsRef.current = options
+  useLayoutEffect(() => {
+    optsRef.current = options
+  })
 
   const inflightRef = useRef(false)
   const cancelledRef = useRef(false)

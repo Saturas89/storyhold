@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { QuestionCard } from '../components/QuestionCard'
 import { ProgressBar } from '../components/ProgressBar'
 import { useTranslation } from '../locales'
@@ -39,7 +39,9 @@ export function QuizView({
 
   // Refs keep beforeunload handler up-to-date without re-registering on every render.
   const indexRef = useRef(index)
-  indexRef.current = index
+  useLayoutEffect(() => {
+    indexRef.current = index
+  })
   const exitTrackedRef = useRef(false)
 
   useEffect(() => {

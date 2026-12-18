@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { OnlineSharingState, SharedMemory, Annotation } from '../types'
 
 type SharingServiceModule = typeof import('../utils/sharingService')
@@ -41,9 +41,14 @@ export function useOnlineSync(
   const [memories, setMemories] = useState<SharedMemory[]>([])
   const [annotations, setAnnotations] = useState<Annotation[]>([])
   const [retryKey, setRetryKey] = useState(0)
+  // Ref for async code paths (always current), state for render consumers
+  // so `service` in the returned API triggers re-renders when it changes.
   const serviceRef = useRef<SharingServiceModule | null>(null)
+  const [service, setService] = useState<SharingServiceModule | null>(null)
   const onRegisteredRef = useRef(onRegistered)
-  onRegisteredRef.current = onRegistered
+  useLayoutEffect(() => {
+    onRegisteredRef.current = onRegistered
+  })
 
   const refresh = useCallback(async () => {
     const svc = serviceRef.current
@@ -74,6 +79,7 @@ export function useOnlineSync(
       setMemories([])
       setAnnotations([])
       serviceRef.current = null
+      setService(null)
       return
     }
 
@@ -84,6 +90,7 @@ export function useOnlineSync(
         const svc = await import('../utils/sharingService')
         if (cancelled) return
         serviceRef.current = svc
+        setService(svc)
 
         // Retry loop: 1 initial attempt + up to 3 retries (3 s / 9 s / 27 s).
         let lastError: Error | null = null
@@ -141,6 +148,6 @@ export function useOnlineSync(
     annotations,
     refresh,
     retryBootstrap,
-    service: serviceRef.current,
+    service,
   }
 }
