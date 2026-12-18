@@ -58,7 +58,7 @@ concurrency:
 jobs:
   production-e2e:
     name: Production Smoke – ${{ matrix.entry.name }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -154,7 +154,7 @@ jobs:
 #   • e2e/nightly/sharing-edge-cases-real.spec.ts      – Backfill bestehender Antworten, shareAll=false, Toggle, Asymmetrie
   production-nightly:
     name: Production Nightly – ${{ matrix.entry.name }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -236,7 +236,7 @@ jobs:
     name: Open GitHub Issue on failure / flakiness
     needs: [production-e2e, production-nightly]
     if: always() && needs.production-e2e.result != 'cancelled' && needs.production-nightly.result != 'cancelled'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       issues: write
       contents: read
@@ -281,7 +281,7 @@ jobs:
     name: Cleanup orphaned e2e test users
     needs: [production-nightly]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
