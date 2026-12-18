@@ -95,9 +95,11 @@ export function useBanners({
 
   // Reminder banner gate: only show the push-notification opt-in after ≥1 day
   // of absence. Showing it on the very first session creates no perceived value.
+  // Reference time captured once per mount – keeps render pure.
+  const [now] = useState(() => Date.now())
   const daysSinceLastAnswer = streak.lastAnswerDate
     ? Math.floor(
-        (Date.now() - new Date(streak.lastAnswerDate + 'T00:00:00').getTime()) /
+        (now - new Date(streak.lastAnswerDate + 'T00:00:00').getTime()) /
           (24 * 60 * 60 * 1000),
       )
     : null

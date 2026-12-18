@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react'
 import { answerHasContent } from '../lib/answerContent'
 import type { AppState, SyncProviderType, SyncStatus } from '../types'
 import type { SyncProvider, MediaStoreAccessor } from '../utils/privateSyncProvider'
@@ -95,6 +95,9 @@ export function usePrivateSync(
     return providerRef.current
   }, [providerType, appState.privateSync?.userId])
 
+  // Self-reference for the retry timer: a useCallback cannot capture itself
+  // before it is declared, so the timer goes through this ref instead.
+  const runSyncRef = useRef<() => Promise<void>>(async () => {})
   const runSync = useCallback(async () => {
     if (syncingRef.current) return
     // headless WebKit reports `navigator.onLine === false` and the
@@ -176,12 +179,15 @@ export function usePrivateSync(
       // burns timers and keeps showing the same error — skip the retry loop
       // and let the user trigger reauthenticate() from the UI instead.
       if (code !== 'auth' && retryCountRef.current < MAX_RETRIES) {
-        setTimeout(() => runSync(), RETRY_DELAY_MS)
+        setTimeout(() => { void runSyncRef.current() }, RETRY_DELAY_MS)
       }
     } finally {
       syncingRef.current = false
     }
   }, [appState, mediaStore, getProvider, onStateMerged, onSyncSuccess])
+  useLayoutEffect(() => {
+    runSyncRef.current = runSync
+  }, [runSync])
 
   // Debounced auto-push on state changes. Depends only on user-data fields so
   // that persisting privateSync metadata (lastSyncAt) after a successful sync
@@ -259,10 +265,12 @@ export function usePrivateSync(
   const errorMessageRef = useRef(errorMessage)
   const errorCodeRef = useRef(errorCode)
   const lastSyncAtRef = useRef(lastSyncAt)
-  statusRef.current = status
-  errorMessageRef.current = errorMessage
-  errorCodeRef.current = errorCode
-  lastSyncAtRef.current = lastSyncAt
+  useLayoutEffect(() => {
+    statusRef.current = status
+    errorMessageRef.current = errorMessage
+    errorCodeRef.current = errorCode
+    lastSyncAtRef.current = lastSyncAt
+  })
   useEffect(() => {
     if (import.meta.env.VITE_E2E !== 'true') return
     if (typeof window === 'undefined') return

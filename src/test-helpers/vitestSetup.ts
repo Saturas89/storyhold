@@ -62,8 +62,9 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
 }
 
 // scrollTo / scrollIntoView: einige Views rufen das beim View-Wechsel auf,
-// jsdom kennt es nicht. No-op reicht.
-if (typeof window !== 'undefined' && typeof window.scrollTo !== 'function') {
+// jsdom liefert für `scrollTo` nur einen Stub, der „Not implemented" loggt –
+// daher immer überschreiben statt auf `typeof … !== 'function'` zu prüfen.
+if (typeof window !== 'undefined') {
   ;(window as { scrollTo: () => void }).scrollTo = () => {}
 }
 if (typeof Element !== 'undefined' && !Element.prototype.scrollIntoView) {

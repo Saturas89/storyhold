@@ -43,6 +43,12 @@ export default tseslint.config(
       // gate stays green while still flagging the smells.
       '@typescript-eslint/no-explicit-any': 'warn',
       'react-hooks/exhaustive-deps': 'warn',
+      // React-Compiler-Regeln aus eslint-plugin-react-hooks v7. Die meisten
+      // Funde sind behoben; die verbleibenden Muster (Reset-State in
+      // Effects, Weitergabe interner Inputs über Parent-Refs) sind bewusst
+      // und würden beim Umbau Verhalten ändern – daher vorerst Warnung.
+      'react-hooks/set-state-in-effect': 'warn',
+      'react-hooks/immutability': 'warn',
     },
   },
   {
