@@ -68,18 +68,27 @@ export function useOnlineSync(
     setRetryKey(k => k + 1)
   }, [])
 
-  useEffect(() => {
-    let cancelled = false
-
-    if (!onlineSharing?.enabled) {
-      // Reset state in case the user just deactivated sharing.
+  // Reset state in case the user just deactivated sharing – im Render beim
+  // Flankenwechsel, statt per setState im Effect.
+  const enabled = !!onlineSharing?.enabled
+  const [wasEnabled, setWasEnabled] = useState(enabled)
+  if (wasEnabled !== enabled) {
+    setWasEnabled(enabled)
+    if (!enabled) {
       setReady(false)
       setDeviceId(null)
       setPublicKeyB64(null)
       setMemories([])
       setAnnotations([])
-      serviceRef.current = null
       setService(null)
+    }
+  }
+
+  useEffect(() => {
+    let cancelled = false
+
+    if (!onlineSharing?.enabled) {
+      serviceRef.current = null
       return
     }
 

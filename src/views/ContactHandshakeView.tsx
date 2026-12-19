@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useElapsedWhile } from '../hooks/useElapsedWhile'
 import { useTranslation } from '../locales'
 import type { ContactHandshake } from '../types'
 
@@ -48,6 +49,10 @@ export function ContactHandshakeView({
   const { t } = useTranslation()
   const c = t.contactHandshake
   const [accepted, setAccepted] = useState(false)
+  // Sobald Online-Sharing bereit ist, gilt der Kontakt als angenommen
+  // (der Effect unten ruft onAcceptContact). Flip direkt im Render statt
+  // per setState im Effect.
+  if (enabled && !accepted) setAccepted(true)
   // REQ-022 §4.2: binary opt-in. Default checked so Ingrid never needs to
   // think about it. Late toggles re-call onAcceptContact, which the parent
   // upserts into friend.online.shareAll.
@@ -56,27 +61,17 @@ export function ContactHandshakeView({
 
   // Persona-led waiting feedback (#165) — track how long the
   // "enabled && !myDeviceId" connecting state has lingered.
-  const [waitElapsed, setWaitElapsed] = useState(0)
   const isWaiting = enabled && !myDeviceId
-  useEffect(() => {
-    if (!isWaiting) {
-      setWaitElapsed(0)
-      return
-    }
-    const start = Date.now()
-    const interval = setInterval(() => setWaitElapsed(Date.now() - start), 500)
-    return () => clearInterval(interval)
-  }, [isWaiting])
+  const waitElapsed = useElapsedWhile(isWaiting)
 
   // Auto-accept once online sharing is ready. Idempotent and re-fires on
   // shareAllOptIn changes after acceptance (REQ-022 FR-22.5).
   useEffect(() => {
     if (!enabled) return
-    if (accepted && lastAcceptedShareAllRef.current === shareAllOptIn) return
+    if (lastAcceptedShareAllRef.current === shareAllOptIn) return
     onAcceptContact(handshake, shareAllOptIn)
     lastAcceptedShareAllRef.current = shareAllOptIn
-    if (!accepted) setAccepted(true)
-  }, [enabled, accepted, handshake, onAcceptContact, shareAllOptIn])
+  }, [enabled, handshake, onAcceptContact, shareAllOptIn])
 
   // After acceptance, silently write Ingrid's contact back to the invite row
   // so Sandra auto-adds her via usePendingInviteResponses.

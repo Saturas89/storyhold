@@ -1,17 +1,6 @@
-import { createContext, useContext, useEffect, type ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import type { AppMode } from '../types'
-
-interface AppModeContextValue {
-  appMode: AppMode | undefined
-  setAppMode: (mode: AppMode) => void
-  isSimple: boolean
-}
-
-const AppModeContext = createContext<AppModeContextValue>({
-  appMode: undefined,
-  setAppMode: () => {},
-  isSimple: false,
-})
+import { AppModeContext } from '../hooks/useAppMode'
 
 interface ProviderProps {
   appMode: AppMode | undefined
@@ -36,8 +25,4 @@ export function AppModeProvider({ appMode, setAppMode, children }: ProviderProps
       {children}
     </AppModeContext.Provider>
   )
-}
-
-export function useAppMode() {
-  return useContext(AppModeContext)
 }

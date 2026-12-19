@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useAudioRecorder } from '../hooks/useAudioRecorder'
 import { ImageAttachment } from './ImageAttachment'
 import { VideoAttachment } from './VideoAttachment'
 import { AudioPlayer } from './AudioPlayer'
 import { useTranslation } from '../locales'
 import { useAppMode } from '../hooks/useAppMode'
+import { useElapsedWhile } from '../hooks/useElapsedWhile'
 
 /** Waiting-state milestones for the microphone permission, in ms. After 3 s
  *  we add a reassuring hint; after 10 s we offer a manual retry; after 30 s
@@ -70,17 +71,7 @@ export function MediaCapture({
   // Track how long we've been waiting for the microphone permission so we can
   // (a) show a reassuring sub-hint after 3 s, (b) offer a retry after 10 s,
   // (c) escalate to a clear failure after 30 s (#172).
-  const [micWaitElapsed, setMicWaitElapsed] = useState(0)
-  useEffect(() => {
-    if (rec.state !== 'requesting') {
-      setMicWaitElapsed(0)
-      return
-    }
-    const start = Date.now()
-    const tick = () => setMicWaitElapsed(Date.now() - start)
-    const interval = setInterval(tick, 500)
-    return () => clearInterval(interval)
-  }, [rec.state])
+  const micWaitElapsed = useElapsedWhile(rec.state === 'requesting')
 
   const hasTextConflict = !!(currentValue?.trim()) && !!rec.transcript.trim()
     && currentValue!.trim() !== rec.transcript.trim()

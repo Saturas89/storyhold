@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, fireEvent, cleanup, screen } from '@testing-library/react'
-import { AppModeProvider } from '../hooks/useAppMode'
+import { AppModeProvider } from '../components/AppModeProvider'
 import { PersonalPackReceiveView } from './PersonalPackReceiveView'
 import type { PersonalQuestionPack } from '../types/sandraFlow'
 import type { AppMode } from '../types'

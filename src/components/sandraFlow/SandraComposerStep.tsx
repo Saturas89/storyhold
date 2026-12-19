@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import type { SandraFlowStrings } from '../../locales/types'
 import type { Locale } from '../../locales'
 import type { SandraAnchor } from '../../types/sandraFlow'
@@ -37,10 +37,14 @@ export function SandraComposerStep({
   const [draftText, setDraftText] = useState(() => variants[0] ?? '')
   const [showEmptyError, setShowEmptyError] = useState(false)
 
-  useEffect(() => {
+  // Neues Thema → Entwurf auf die beste Formulierung zurücksetzen (im Render,
+  // `variants` ist per useMemo an triggerId/anrede gebunden).
+  const [prevVariants, setPrevVariants] = useState(variants)
+  if (prevVariants !== variants) {
+    setPrevVariants(variants)
     setDraftText(variants[0] ?? '')
     setShowEmptyError(false)
-  }, [triggerId, variants])
+  }
 
   function handleAdd() {
     const text = draftText.trim()

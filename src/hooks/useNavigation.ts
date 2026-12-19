@@ -45,6 +45,9 @@ export const HIDDEN_IN_SIMPLE: ReadonlySet<View['name']> = new Set([
   'friends', 'sync', 'online-intro', 'online-hub', 'custom-questions', 'sandra-flow',
 ])
 
+/** URL-Pfade der in Simple Mode versteckten Views (für die URL-Korrektur). */
+const HIDDEN_PATH_PREFIXES = ['/friends', '/sync', '/custom-questions', '/ask']
+
 /** Maps a pathname to the corresponding View (for Vercel Analytics page tracking). */
 export function pathToView(pathname: string): View {
   switch (pathname.split('/')[1]) {
@@ -100,23 +103,23 @@ export function useNavigation({
   // Redirect hidden routes to home whenever simple mode is active.
   // Covers initial landing on a deep link (/friends, /sync) as well as
   // the user toggling into simple mode while already on a hidden view.
+  // Der View-Wechsel passiert direkt im Render (kein Frame mit der
+  // versteckten View); die URL-Korrektur ist ein Seiteneffekt und läuft
+  // im Effect darunter.
+  if (isSimple && HIDDEN_IN_SIMPLE.has(view.name)) {
+    setView({ name: 'home' })
+  }
   useEffect(() => {
     if (!isSimple) return
-    if (HIDDEN_IN_SIMPLE.has(view.name)) {
+    if (HIDDEN_PATH_PREFIXES.some(p => window.location.pathname.startsWith(p))) {
       history.replaceState({}, '', '/')
-      setView({ name: 'home' })
     }
   }, [isSimple, view.name])
 
   // Redirect /friends deep-links to the correct sub-view
-  useEffect(() => {
-    if (view.name !== 'friends' || !isLoaded) return
-    if (friends.some(f => f.online) || onlineSharing?.enabled) {
-      setView({ name: 'online-hub' })
-    } else {
-      setView({ name: 'online-intro' })
-    }
-  }, [view.name, isLoaded]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (view.name === 'friends' && isLoaded) {
+    setView((friends.some(f => f.online) || onlineSharing?.enabled) ? { name: 'online-hub' } : { name: 'online-intro' })
+  }
 
   /** Navigate to a view and push a history entry for Vercel Analytics. */
   function goTo(v: View) {

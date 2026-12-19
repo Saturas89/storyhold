@@ -48,14 +48,19 @@ interface Props {
   onComplete: (provider: SyncProviderType, userId: string) => void
 }
 
+const GDRIVE_OAUTH_PENDING_KEY = 'rm-gdrive-oauth-pending'
+
 export function PrivateSyncSetupView({ onComplete }: Props) {
   const { t } = useTranslation()
   const s = t.privateSync
 
-  const [step, setStep] = useState<Step>('intro')
-  const [provider, setProvider] = useState<SyncProviderType | null>(null)
+  // Rückkehr vom Google-OAuth-Redirect? Dann starten Step/Provider/Loading
+  // direkt im Fortsetzungszustand (Auswertung einmal pro Mount).
+  const [resumingOAuth] = useState(() => !!sessionStorage.getItem(GDRIVE_OAUTH_PENDING_KEY))
+  const [step, setStep] = useState<Step>(resumingOAuth ? 'provider-choice' : 'intro')
+  const [provider, setProvider] = useState<SyncProviderType | null>(resumingOAuth ? 'google-drive' : null)
   const [authMode, setAuthMode] = useState<AuthMode | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(resumingOAuth)
   const [error, setError] = useState<string | null>(null)
 
   // Login state
@@ -84,11 +89,7 @@ export function PrivateSyncSetupView({ onComplete }: Props) {
 
   // Resume Google Drive setup after Supabase OAuth redirect returns to /sync
   useEffect(() => {
-    const PENDING_KEY = 'rm-gdrive-oauth-pending'
-    if (!sessionStorage.getItem(PENDING_KEY)) return
-    setProvider('google-drive')
-    setStep('provider-choice')
-    setLoading(true)
+    if (!resumingOAuth) return
     ;(async () => {
       try {
         const { GoogleDriveProvider } = await import('../utils/googleDriveProvider')
@@ -115,7 +116,7 @@ export function PrivateSyncSetupView({ onComplete }: Props) {
         setLoading(false)
       }
     })()
-  }, [])
+  }, [resumingOAuth])
 
   async function handleGoogleSignIn() {
     if (!provider) return

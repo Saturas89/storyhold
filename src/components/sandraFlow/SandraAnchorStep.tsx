@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import type { SandraFlowStrings } from '../../locales/types'
 import type { SandraAnchor } from '../../types/sandraFlow'
 
@@ -22,7 +22,7 @@ const AUTO_ANREDE_CHIPS: ChipKey[] = ['mama', 'papa', 'oma', 'opa']
 
 export function SandraAnchorStep({ t, anchor, onUpdate, onBack, onNext }: Props) {
   const [relation, setRelation] = useState(anchor.relation)
-  const [anrede, setAnrede] = useState(anchor.anrede)
+  const [anrede, setAnrede] = useState(() => anchor.anrede || autoAnrede(anchor.relation))
   const [birthYear, setBirthYear] = useState<string>(
     anchor.birthYear ? String(anchor.birthYear) : '',
   )
@@ -34,19 +34,14 @@ export function SandraAnchorStep({ t, anchor, onUpdate, onBack, onNext }: Props)
   // Auto-prefill only for chips that ARE the anrede ("Mama" → "Mama"). For
   // tante_onkel / geschwister / other the placeholder shows the example and
   // we leave the field empty so Sandra types the actual name.
-  useEffect(() => {
-    if (anrede.trim()) return
-    if (!relation || !AUTO_ANREDE_CHIPS.includes(relation as ChipKey)) return
-    const chipLabel = t.anchor.chipLabels[relation as ChipKey]
-    if (chipLabel) setAnrede(chipLabel)
-  }, [relation, anrede, t])
+  function autoAnrede(rel: string): string {
+    if (!rel || !AUTO_ANREDE_CHIPS.includes(rel as ChipKey)) return ''
+    return t.anchor.chipLabels[rel as ChipKey] ?? ''
+  }
 
   function pickChip(key: ChipKey) {
-    if (key === 'other') {
-      setRelation('other')
-    } else {
-      setRelation(key)
-    }
+    setRelation(key)
+    if (!anrede.trim()) setAnrede(autoAnrede(key))
   }
 
   const anredePlaceholder =

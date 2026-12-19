@@ -175,9 +175,10 @@ export function useAutoShare(options: UseAutoShareOptions): UseAutoShareReturn {
 
   // Cleanup debounce timers on unmount.
   useEffect(() => {
+    const timers = debounceTimersRef.current
     return () => {
-      for (const t of debounceTimersRef.current.values()) clearTimeout(t)
-      debounceTimersRef.current.clear()
+      for (const t of timers.values()) clearTimeout(t)
+      timers.clear()
     }
   }, [])
 
